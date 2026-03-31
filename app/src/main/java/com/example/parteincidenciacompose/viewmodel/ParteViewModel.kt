@@ -6,11 +6,30 @@ import androidx.lifecycle.viewModelScope
 import com.example.parteincidenciacompose.data.ParteDatabase
 import com.example.parteincidenciacompose.data.ParteEntity
 import com.example.parteincidenciacompose.repository.ParteRepository
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 
 class ParteViewModel(application: Application) : AndroidViewModel(application) {
+    private val repository: ParteRepository
+    
+    // Observar directamente el Flow de la base de datos
+    val partes: StateFlow<List<ParteEntity>>
+
+    init {
+        val dao = ParteDatabase.getDatabase(application).parteDao()
+        repository = ParteRepository(dao)
+        
+        // Convertir el Flow en StateFlow para la UI
+        partes = repository.getAllPartes()
+            .stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = emptyList()
+            )
+    }
+
     fun finalizarParte(parte: ParteEntity, kmsFinales: String) {
         android.util.Log.d("ParteViewModel", "Finalizando parte: $parte con kmsFinales=$kmsFinales")
         viewModelScope.launch {
@@ -20,22 +39,7 @@ class ParteViewModel(application: Application) : AndroidViewModel(application) {
             )
             android.util.Log.d("ParteViewModel", "Actualizando parte finalizado: $parteFinalizado")
             repository.updateParte(parteFinalizado)
-            loadPartes()
-        }
-    }
-    private val repository: ParteRepository
-    private val _partes = MutableStateFlow<List<ParteEntity>>(emptyList())
-    val partes: StateFlow<List<ParteEntity>> = _partes
-
-    init {
-        val dao = ParteDatabase.getDatabase(application).parteDao()
-        repository = ParteRepository(dao)
-        loadPartes()
-    }
-
-    fun loadPartes() {
-        viewModelScope.launch {
-            _partes.value = repository.getAllPartes()
+            // Ya no necesitamos loadPartes() porque el Flow se actualiza automáticamente
         }
     }
 
@@ -43,21 +47,21 @@ class ParteViewModel(application: Application) : AndroidViewModel(application) {
         android.util.Log.d("ParteViewModel", "Insertando parte: $parte")
         viewModelScope.launch {
             // Si el parte ya existe y está finalizado, mantener el estado FINALIZADO
-            val existente = _partes.value.find { it.id == parte.id }
+            val existente = partes.value.find { it.id == parte.id }
             val estadoFinal = when {
                 existente?.estado == "FINALIZADO" -> "FINALIZADO"
                 else -> parte.estado
             }
             val parteAGuardar = parte.copy(estado = estadoFinal)
             repository.insertParte(parteAGuardar)
-            loadPartes()
+            // Ya no necesitamos loadPartes() porque el Flow se actualiza automáticamente
         }
     }
 
     fun deleteParteById(id: Int) {
         viewModelScope.launch {
             repository.deleteParteById(id)
-            loadPartes()
+            // Ya no necesitamos loadPartes() porque el Flow se actualiza automáticamente
         }
     }
 }

@@ -6,6 +6,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 
 @Dao
@@ -14,7 +15,7 @@ interface ParteDao {
     suspend fun insertParte(parte: ParteEntity)
 
     @Query("SELECT * FROM partes ORDER BY id DESC")
-    suspend fun getAllPartes(): List<ParteEntity>
+    fun getAllPartes(): Flow<List<ParteEntity>>
 
     @Query("DELETE FROM partes WHERE id = :id")
     suspend fun deleteParteById(id: Int)

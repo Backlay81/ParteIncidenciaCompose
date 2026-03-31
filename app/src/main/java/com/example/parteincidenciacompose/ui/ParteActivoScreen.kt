@@ -109,7 +109,6 @@ fun ParteActivoScreen(
 
     // Cargar parte activo desde Room al iniciar
     LaunchedEffect(Unit) {
-        parteViewModel.loadPartes()
         // Añadir registro
         android.util.Log.d("ParteActivoScreen", "LaunchedEffect: cargando partes, ID=$parteId")
     }

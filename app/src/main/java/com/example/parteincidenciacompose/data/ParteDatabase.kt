@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
 
 @Database(entities = [ParteEntity::class], version = 2)
+@TypeConverters(ParteConverters::class)
 abstract class ParteDatabase : RoomDatabase() {
     abstract fun parteDao(): ParteDao
 

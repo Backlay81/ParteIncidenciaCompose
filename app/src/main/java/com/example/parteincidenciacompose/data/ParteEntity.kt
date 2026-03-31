@@ -6,6 +6,7 @@ import androidx.room.TypeConverters
 import com.example.parteincidenciacompose.model.ParteAnterior
 
 @Entity(tableName = "partes")
+@TypeConverters(ParteConverters::class)
 data class ParteEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     val unidad: String,
